@@ -1,0 +1,31 @@
+project: GhostCoder
+description: Spooky Kiro agent revives repos (scan/fix/deploy).
+version: 1.0
+license: MIT
+
+tasks:
+  - name: scan_repo
+    inputs: repo_url
+    tools: [pylint, tree-sitter]
+    output: debt_report.json {bugs: [], score: "A-F"}
+  - name: generate_fixes
+    inputs: debt_report
+    llm: llama3.1
+    output: fixes.patch
+  - name: deploy_preview
+    inputs: patch
+    tools: [vercel-cli]
+    output: live_url
+
+hooks:
+  pre-commit: run scan_repo
+
+ui:
+  framework: nextjs
+  theme: tailwind-dark-spooky
+  components: [ghost-anim, diff-viewer, summon-btn]
+
+integrations:
+  github_app: true
+  vercel: true
+  supabase: db_logs
